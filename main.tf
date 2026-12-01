@@ -4,7 +4,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.0"
+      version = ">= 4.81, < 5.0"
     }
     random = {
       source  = "hashicorp/random"
@@ -32,32 +32,35 @@ provider "azurerm" {
   }
 }
 
+# No depends_on: an explicit dependency defers this read to apply whenever the
+# cluster has a pending change, leaving the kubectl provider unconfigured during
+# plan. Fresh installs create the cluster first with the targeted bootstrap plan.
 data "azurerm_kubernetes_cluster" "default" {
-  depends_on          = [azurerm_kubernetes_cluster.main, azurerm_virtual_network.main]
   name                = local.cluster_name
   resource_group_name = var.resource_group_name
 }
 
 provider "kubernetes" {
-  host                   = data.azurerm_kubernetes_cluster.default.kube_config.0.host
-  client_certificate     = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.client_certificate)
-  client_key             = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.client_key)
-  cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.cluster_ca_certificate)
+  host                   = data.azurerm_kubernetes_cluster.default.kube_config[0].host
+  client_certificate     = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_certificate)
+  client_key             = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_key)
+  cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].cluster_ca_certificate)
 }
 
 provider "kubectl" {
-  host                   = data.azurerm_kubernetes_cluster.default.kube_config.0.host
-  cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.cluster_ca_certificate)
-  token                  = data.azurerm_kubernetes_cluster.default.kube_config.0.password
+  host                   = data.azurerm_kubernetes_cluster.default.kube_config[0].host
+  cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].cluster_ca_certificate)
+  client_certificate     = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_certificate)
+  client_key             = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_key)
   load_config_file       = false
 }
 
 
 provider "helm" {
   kubernetes {
-    host                   = data.azurerm_kubernetes_cluster.default.kube_config.0.host
-    client_certificate     = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.client_certificate)
-    client_key             = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.client_key)
-    cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config.0.cluster_ca_certificate)
+    host                   = data.azurerm_kubernetes_cluster.default.kube_config[0].host
+    client_certificate     = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_certificate)
+    client_key             = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].client_key)
+    cluster_ca_certificate = base64decode(data.azurerm_kubernetes_cluster.default.kube_config[0].cluster_ca_certificate)
   }
 }

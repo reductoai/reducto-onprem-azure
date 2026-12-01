@@ -44,6 +44,8 @@ resource "azurerm_kubernetes_cluster" "main" {
     }
   }
 
+  # Patch-only automatic upgrades, as before. A null kubernetes_version keeps the
+  # cluster's current minor version; minor upgrades stay an explicit operator change.
   automatic_upgrade_channel = "patch"
   node_os_upgrade_channel   = "NodeImage"
 
@@ -51,10 +53,18 @@ resource "azurerm_kubernetes_cluster" "main" {
     name           = "default"
     vm_size        = var.default_node_pool_vm_size
     vnet_subnet_id = azurerm_subnet.aks.id
+    # Opt-in: changing this on an existing cluster rotates the system pool
+    # through temporary_name_for_rotation without a cordon/drain first.
+    only_critical_addons_enabled = var.default_node_pool_only_critical_addons
+    temporary_name_for_rotation  = "defaulttmp"
 
     auto_scaling_enabled = true
     min_count            = 1
     max_count            = 5
+
+    node_labels = {
+      "worker-type" = "system"
+    }
 
     upgrade_settings {
       drain_timeout_in_minutes      = 30
@@ -85,6 +95,10 @@ resource "azurerm_kubernetes_cluster_node_pool" "reducto" {
   os_type  = "Linux"
   priority = "Regular"
   vm_size  = var.reducto_node_pool_vm_size
+
+  node_labels = {
+    "worker-type" = "reducto"
+  }
 
   temporary_name_for_rotation = "reductonp"
 
