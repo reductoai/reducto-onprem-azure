@@ -193,7 +193,7 @@ curl localhost:4567
 
 ## Notes on Destroy
 
-Before `terraform destroy`, comment out the `prevent_destroy` in `lifecycle` block in `reducto-storage.tf` `reducto-postgres.tf`, and (with managed Redis) `reducto-redis.tf`
+Before `terraform destroy`, comment out the `prevent_destroy` in `lifecycle` block in `reducto-storage.tf`, `reducto-postgres.tf`, and (with managed Redis) `reducto-redis.tf`
 
 The Redis guard also blocks setting `enable_managed_redis = false` on an existing installation: drain the queue first, then remove the guard for that apply.
 
