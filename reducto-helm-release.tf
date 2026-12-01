@@ -19,13 +19,13 @@ locals {
           AZURE_STORAGE_ACCOUNT_KEY       = azurerm_storage_account.main.primary_access_key
           AZURE_VISION_ENDPOINT           = azurerm_cognitive_account.reducto.endpoint
           AZURE_VISION_KEY                = azurerm_cognitive_account.reducto.primary_access_key
-          # Azure Managed Redis EnterpriseCluster requires multi-key Lua
-          # scripts to use one hash slot; the application applies this tag
-          # to IO and CPU queue keys only.
-          STREAQ_REDIS_HASH_TAG = "reducto-streaq"
         },
         var.enable_managed_redis ? {
           REDIS_URL = local.redis_url
+          # Azure Managed Redis EnterpriseCluster requires multi-key Lua
+          # scripts to use one hash slot; the application applies this tag
+          # to queue keys.
+          STREAQ_REDIS_HASH_TAG = "reducto-streaq"
         } : {},
       )
     },
@@ -65,5 +65,6 @@ resource "helm_release" "reducto" {
     azurerm_storage_container.reducto,
     azurerm_cognitive_account.reducto,
     azurerm_private_endpoint.redis,
+    azurerm_private_dns_zone_virtual_network_link.redis,
   ]
 }

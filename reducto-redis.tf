@@ -8,6 +8,12 @@ resource "azurerm_managed_redis" "reducto" {
   high_availability_enabled = var.managed_redis_high_availability_enabled
   public_network_access     = "Disabled"
 
+  # Queued jobs live here. Changing high availability, or a SKU Azure cannot scale
+  # to in place, replaces the instance; fail that plan instead of dropping the queue.
+  lifecycle {
+    prevent_destroy = true
+  }
+
   default_database {
     access_keys_authentication_enabled = true
     client_protocol                    = "Encrypted"

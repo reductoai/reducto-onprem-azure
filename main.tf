@@ -32,8 +32,10 @@ provider "azurerm" {
   }
 }
 
+# No depends_on: an explicit dependency defers this read to apply whenever the
+# cluster has a pending change, leaving the kubectl provider unconfigured during
+# plan. Fresh installs create the cluster first with the targeted bootstrap plan.
 data "azurerm_kubernetes_cluster" "default" {
-  depends_on          = [azurerm_kubernetes_cluster.main, azurerm_virtual_network.main]
   name                = local.cluster_name
   resource_group_name = var.resource_group_name
 }

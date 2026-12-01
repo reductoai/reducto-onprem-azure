@@ -74,6 +74,12 @@ variable "kubernetes_version" {
   nullable    = true
 }
 
+variable "default_node_pool_only_critical_addons" {
+  description = "Taint the default (system) node pool with CriticalAddonsOnly. Changing this on an existing cluster rotates the system pool through a temporary pool; plan it in a maintenance window."
+  type        = bool
+  default     = false
+}
+
 variable "default_node_pool_vm_size" {
   type    = string
   default = "Standard_D2s_v3"
