@@ -195,7 +195,7 @@ curl localhost:4567
 
 Before `terraform destroy`, comment out the `prevent_destroy` in `lifecycle` block in `reducto-storage.tf`, `reducto-postgres.tf`, and (with managed Redis) `reducto-redis.tf`
 
-The Redis guard also blocks setting `enable_managed_redis = false` on an existing installation. To turn managed Redis off: set every rollout ratio back to `0` and apply, drain the queue, remove the bridge file from `reducto_extra_values_files` (the queue workers need `REDIS_URL`, and the chart's bundled Redis is off by default), then remove the guard for the apply that disables Redis.
+The Redis guard also blocks setting `enable_managed_redis = false` on an existing installation. To turn managed Redis off: set every rollout ratio back to `0` and apply, drain the queue, remove the bridge file from `reducto_extra_values_files` and apply, so the queue workers stop while Redis still exists (they need `REDIS_URL`, and the chart's bundled Redis is off by default), then remove the guard for the apply that disables Redis.
 
 ## Troubleshoot
 
